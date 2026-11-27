@@ -60,8 +60,8 @@ export default function BoardView({
   const hasAnyone = sarpanch.length > 0 || wardMembers.length > 0;
 
   return (
-    <section aria-labelledby="board-heading" className="flex flex-col gap-5">
-      <h2 id="board-heading" className="text-lg font-bold">
+    <section aria-labelledby="board-heading" className="flex flex-col gap-4">
+      <h2 id="board-heading" className="module-heading">
         {s.boardTitle}
       </h2>
 
@@ -129,8 +129,8 @@ export default function BoardView({
 
 function Tile({ label, value }: { label: string; value: number }) {
   return (
-    <div className="card flex flex-col items-center px-2 py-3 text-center">
-      <span className="text-2xl font-extrabold tabular-nums">{value}</span>
+    <div className="card tile flex flex-col items-center px-2 py-3 text-center">
+      <span className="tile-value text-2xl font-extrabold tabular-nums">{value}</span>
       <span className="hint mt-0.5 leading-tight">{label}</span>
     </div>
   );

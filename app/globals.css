@@ -303,6 +303,59 @@
   }
 
   /* -----------------------------------------------------------------
+     Page modules.
+     The public board is three modules — about, write, opinions — each a
+     coloured bar and a short heading above its own card, so a villager
+     can tell the parts of the page apart at a glance. One accent colour
+     throughout: it separates without shouting, and it is not a colour
+     that could read as a party's.
+     ----------------------------------------------------------------- */
+
+  .module-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .module-heading::before {
+    content: "";
+    width: 4px;
+    align-self: stretch;
+    border-radius: 999px;
+    background: var(--primary);
+  }
+
+  /* The topic buttons in the form: a chip rather than a full-size button, so
+     the three read as one compact choice. Still ~40px tall — an easy thumb
+     tap — just much lighter than the main Send button. */
+  .btn-chip {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.86rem;
+    border-radius: 0.55rem;
+  }
+
+  /* Soft indigo, for the "opinions are being collected" state chip. */
+  .pill-info {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: transparent;
+  }
+
+  /* The per-category totals: one tinted row rather than three plain boxes. */
+  .tile {
+    background: var(--primary-soft);
+    border-color: transparent;
+  }
+
+  .tile-value {
+    color: var(--primary);
+  }
+
+  /* -----------------------------------------------------------------
      Collapsible candidate rows in the admin panel.
      Native <details>/<summary>, so the expand/collapse and the keyboard
      support come from the browser and need no JavaScript.

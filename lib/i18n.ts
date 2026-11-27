@@ -53,6 +53,9 @@ const en = {
   langSwitch: 'తెలుగు',
   langSwitchAria: 'Switch to Telugu',
 
+  // --- module headings ----------------------------------------------
+  aboutHeading: 'About this board',
+
   // --- reveal status ------------------------------------------------
   collectingTitle: 'Opinions are being collected',
   publishedTitle: 'Opinions are public',
@@ -210,6 +213,8 @@ const te: Record<StringKey, string> = {
   villageList: 'బాదం · భగీరథిపురం అగ్రహారం · కొండలవేరు',
   langSwitch: 'English',
   langSwitchAria: 'Switch to English',
+
+  aboutHeading: 'ఈ బోర్డు గురించి',
 
   collectingTitle: 'అభిప్రాయాలు సేకరిస్తున్నారు',
 

@@ -132,8 +132,7 @@ export default function OpinionForm({
 
   return (
     <section className="card p-5">
-      <h2 className="text-lg font-bold">{s.writeTitle}</h2>
-      <p className="hint mt-1">{s.writeIntro}</p>
+      <p className="hint">{s.writeIntro}</p>
 
       <OpinionFields
         key={resultSeq}
@@ -226,7 +225,7 @@ function OpinionFields({
                 onClick={() => chooseKind(button.value)}
                 disabled={!button.available}
                 aria-pressed={active}
-                className={active ? "btn btn-primary" : "btn btn-secondary"}
+                className={active ? "btn btn-chip btn-primary" : "btn btn-chip btn-secondary"}
                 title={button.available ? undefined : s.noCandidatesForPost}
               >
                 {button.label}

@@ -102,43 +102,50 @@ async function Board() {
         </div>
       </header>
 
-      <section aria-labelledby="status-heading" className="card mb-5 p-4">
-        {/* The "Not published yet" chip is deliberately not shown while the
-            board is still collecting — the heading and the administrator's own
-            message say what is going on, and a bare "not published" tag reads
-            as an unfinished page. The "Published" chip is kept. */}
-        {summary.opinionsPublic ? <span className="pill pill-ok">{s.revealOn}</span> : null}
-
-        <h2 id="status-heading" className="mt-2 text-base font-bold">
-          {summary.opinionsPublic ? s.publishedTitle : s.collectingTitle}
+      {/* Module 1 — what this board is. */}
+      <section aria-labelledby="about-heading" className="mb-6 flex flex-col gap-4">
+        <h2 id="about-heading" className="module-heading">
+          {s.aboutHeading}
         </h2>
-        {summary.opinionsPublic ? (
-          <p className="text-ink-2 mt-1 text-sm">{s.publishedBody}</p>
-        ) : null}
-        {!summary.opinionsPublic ? (
-          <>
-            {revealNote ? (
-              <p className="text-ink-2 mt-2 text-sm font-semibold">{revealNote}</p>
-            ) : null}
 
-            {summary.revealAt ? (
-              <p className="hint mt-1">
-                {s.releaseDateLabel}:{" "}
-                <time dateTime={summary.revealAt} className="text-ink-2 font-semibold">
-                  {releaseDateTime(summary.revealAt, lang)}
-                </time>
-              </p>
-            ) : null}
-          </>
-        ) : null}
+        <div className="card p-4">
+          <span className={`pill ${summary.opinionsPublic ? "pill-ok" : "pill-info"}`}>
+            {summary.opinionsPublic ? s.publishedTitle : s.collectingTitle}
+          </span>
 
-        <p className="mt-3 flex items-baseline gap-2">
-          <span className="text-2xl font-extrabold tabular-nums">{summary.totalVisible}</span>
-          <span className="hint">{s.submissionsSoFar}</span>
-        </p>
+          {summary.opinionsPublic ? (
+            <p className="text-ink-2 mt-2 text-sm">{s.publishedBody}</p>
+          ) : null}
+          {!summary.opinionsPublic ? (
+            <>
+              {revealNote ? (
+                <p className="text-ink-2 mt-2 text-sm font-semibold">{revealNote}</p>
+              ) : null}
+
+              {summary.revealAt ? (
+                <p className="hint mt-1">
+                  {s.releaseDateLabel}:{" "}
+                  <time dateTime={summary.revealAt} className="text-ink-2 font-semibold">
+                    {releaseDateTime(summary.revealAt, lang)}
+                  </time>
+                </p>
+              ) : null}
+            </>
+          ) : null}
+
+          <p className="mt-3 flex items-baseline gap-2">
+            <span className="text-2xl font-extrabold tabular-nums">{summary.totalVisible}</span>
+            <span className="hint">{s.submissionsSoFar}</span>
+          </p>
+        </div>
       </section>
 
-      <div className="mb-5">
+      {/* Module 2 — write an opinion. */}
+      <section aria-labelledby="write-heading" className="mb-6 flex flex-col gap-4">
+        <h2 id="write-heading" className="module-heading">
+          {s.writeTitle}
+        </h2>
+
         <OpinionForm
           lang={lang}
           s={s}
@@ -147,7 +154,7 @@ async function Board() {
           askName={summary.askName}
           askVillage={summary.askVillage}
         />
-      </div>
+      </section>
 
       {/* The opinions themselves, streamed in once they are ready. */}
       <Suspense fallback={<BoardListSkeleton />}>
