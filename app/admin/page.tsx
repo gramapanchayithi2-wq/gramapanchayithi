@@ -10,10 +10,11 @@ import OpinionList, { type OpinionRow } from "@/components/admin/opinion-list";
 import RevealControl from "@/components/admin/reveal-control";
 import RevealScheduleForm from "@/components/admin/reveal-schedule-form";
 import SetupNotice from "@/components/setup-notice";
+import SubmissionControl from "@/components/admin/submission-control";
 import { adminLogout } from "./actions";
 import { isAdmin } from "@/lib/auth";
 import { shortDateTime } from "@/lib/format";
-import { pick, postLabel, t, villageLabel, type StringKey } from "@/lib/i18n";
+import { pick, t, villageLabel, type StringKey } from "@/lib/i18n";
 import { currentLang } from "@/lib/lang";
 import { deviceSummary, getSettings, listAllNominees, listAllOpinions, listPosts } from "@/lib/queries";
 import { classifySetupIssue, checkEnvironment } from "@/lib/setup";
@@ -86,10 +87,16 @@ async function AdminGate() {
     throw error;
   }
 
-  const labels = new Map(posts.map((post) => [post.id, postLabel(post, lang)]));
-  // The add-a-candidate form still needs the individual posts, because that is
-  // how a ward member's ward gets recorded.
-  const postOrder = posts.map((post) => ({ id: post.id, label: postLabel(post, lang) }));
+  // The add-a-candidate form offers two choices, not one per ward. The ward
+  // number is not asked for: the public board lists ward members by name in one
+  // list and the admin groups them the same way, so a ward member is stored
+  // against the first ward post — which is enough to place them in that list.
+  const sarpanchPost = posts.find((post) => post.kind === "sarpanch");
+  const firstWardPost = posts.find((post) => post.kind === "ward");
+  const addPostOptions = [
+    ...(sarpanchPost ? [{ id: sarpanchPost.id, label: s.chooseSarpanch }] : []),
+    ...(firstWardPost ? [{ id: firstWardPost.id, label: s.chooseWard }] : []),
+  ];
   const postKind = new Map(posts.map((post) => [post.id, post.kind]));
 
   const nomineeName = new Map(nominees.map((nominee) => [nominee.id, pick(nominee, lang)]));
@@ -97,7 +104,6 @@ async function AdminGate() {
   const nomineeRows: NomineeRow[] = nominees.map((nominee) => ({
     id: nominee.id,
     postId: nominee.post_id,
-    postLabel: labels.get(nominee.post_id) ?? "",
     nameEn: nominee.name_en,
     nameTe: nominee.name_te ?? "",
     symbolEn: nominee.symbol_en ?? "",
@@ -119,7 +125,13 @@ async function AdminGate() {
     return {
       id: opinion.id,
       topic: opinion.topic,
-      contextLabel: nominee ? (labels.get(nominee.post_id) ?? "") : "",
+      // What kind of candidate this is about — not which ward, which is no
+      // longer recorded and is already the heading this list sits under.
+      contextLabel: nominee
+        ? postKind.get(nominee.post_id) === "ward"
+          ? s.chooseWard
+          : s.chooseSarpanch
+        : "",
       subjectName: opinion.nominee_id ? (nomineeName.get(opinion.nominee_id) ?? "") : "",
       body: opinion.body,
       authorName: opinion.author_name,
@@ -151,13 +163,15 @@ async function AdminGate() {
           noteEn={settings.reveal_note_en ?? ""}
         />
 
+        <SubmissionControl s={s} open={settings.submissions_open !== false} />
+
         <IdentitySettingsForm
           s={s}
           askName={settings.ask_name}
           askVillage={settings.ask_village}
         />
 
-        <AddNomineeForm s={s} posts={postOrder} />
+        <AddNomineeForm s={s} posts={addPostOptions} />
 
         <NomineeList
           s={s}

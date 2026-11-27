@@ -74,6 +74,6 @@ Build passing is not enough — two real bugs here compiled cleanly.
 - Telugu is the default language. Every string lives in `lib/i18n.ts`; the English table is the source
   of truth and the Telugu table is typed to require all keys, so a missing translation fails the build.
 - The Telugu **place names in that file are unverified transliterations** — flag them, don't trust them.
-- Server Components by default; only seven files use `'use client'`.
+- Server Components by default; only eight files use `'use client'`.
 - Comments explain **why**, especially where the code looks odd.
 - No analytics, ads, tracking scripts or third-party embeds.

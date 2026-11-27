@@ -345,13 +345,37 @@
     border-color: transparent;
   }
 
-  /* The per-category totals: one tinted row rather than three plain boxes. */
+  /* The per-category totals. They are also the tabs that pick which category is
+     shown, so each one is a button built on a .card box: the chosen one is
+     tinted, the rest stay plain. The size and layout come from Tailwind
+     utilities on the element itself, so they do not depend on these rules
+     arriving — only the tint does. */
   .tile {
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .tile:hover:not([aria-pressed="true"]) {
+    background: var(--surface-2);
+  }
+
+  .tile[aria-pressed="true"] {
     background: var(--primary-soft);
     border-color: transparent;
+    color: var(--primary);
   }
 
   .tile-value {
+    color: var(--primary);
+  }
+
+  .tile-label {
+    font-size: 0.83rem;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  .tile[aria-pressed="true"] .tile-label {
     color: var(--primary);
   }
 

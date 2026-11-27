@@ -5,7 +5,6 @@ import type { StringKey } from "@/lib/i18n";
 export type NomineeRow = {
   id: string;
   postId: string;
-  postLabel: string;
   nameEn: string;
   nameTe: string;
   symbolEn: string;

@@ -55,6 +55,11 @@ export async function submitOpinion(
       nomineeLookup,
     ]);
 
+    // Writing can be closed by the administrator at any time. Checked here, on
+    // the server, because the form being hidden in the browser is not a
+    // boundary — this action is a public POST endpoint.
+    if (settings.submissions_open === false) return reject({}, "errClosed");
+
     const parsed = validateOpinion(draft, {
       askName: settings.ask_name,
       askVillage: settings.ask_village,

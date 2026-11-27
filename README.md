@@ -161,6 +161,13 @@ optional short message — in Telugu, English, or both. While opinions are still
 shows that message and the date, so villagers know when to come back. Setting a date does **not**
 publish anything by itself: the reveal still happens only when you press *Make opinions public*.
 
+### Stopping opinions
+
+**Opinion writing → Stop accepting opinions.** Closes the form and refuses any new opinion, while
+changing nothing that has already been collected and nothing about whether the board is public — it
+only decides whether more opinions can come in. **Accept opinions again** reopens it, so it is safe
+to switch on and off.
+
 ### Moderating
 
 Every opinion on the admin page has **Hide** and **Delete**.
@@ -316,6 +323,7 @@ components/
     login-form.tsx          password form
     reveal-control.tsx      the publish toggle
     reveal-schedule-form.tsx    the planned release date and its message
+    submission-control.tsx      open / close opinion writing
     identity-settings-form.tsx  off / optional / required for name and village
     add-nominee-form.tsx    add one candidate
     nominee-list.tsx        candidate list, collapsed rows with an expand arrow

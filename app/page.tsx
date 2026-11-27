@@ -153,6 +153,7 @@ async function Board() {
           wardMembers={formWardMembers}
           askName={summary.askName}
           askVillage={summary.askVillage}
+          submissionsOpen={summary.submissionsOpen}
         />
       </section>
 

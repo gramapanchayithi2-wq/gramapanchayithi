@@ -42,6 +42,8 @@ type Props = {
   wardMembers: FormCandidate[];
   askName: AskLevel;
   askVillage: AskLevel;
+  /** False when the administrator has closed writing: the form is replaced. */
+  submissionsOpen: boolean;
 };
 
 /**
@@ -66,6 +68,7 @@ export default function OpinionForm({
   wardMembers,
   askName,
   askVillage,
+  submissionsOpen,
 }: Props) {
   const [state, formAction, pending] = useActionState(submitOpinion, initialSubmitState);
 
@@ -97,6 +100,18 @@ export default function OpinionForm({
   if (seenState !== state) {
     setSeenState(state);
     setResultSeq(resultSeq + 1);
+  }
+
+  // Writing can be closed by the administrator at any time. The form is
+  // replaced by a plain notice — and the server refuses submissions anyway, so
+  // this is only the visible half of the change.
+  if (!submissionsOpen) {
+    return (
+      <section className="card p-5">
+        <p className="text-ink-2 text-sm font-semibold">{s.writingClosedTitle}</p>
+        <p className="hint mt-1">{s.writingClosedBody}</p>
+      </section>
+    );
   }
 
   if (state.status === "ok" && state !== acknowledged) {
@@ -195,6 +210,20 @@ function OpinionFields({
 
   const candidates = kind === "sarpanch" ? sarpanch : kind === "ward" ? wardMembers : [];
 
+  // Once a candidate is chosen, say plainly who the opinion is about — the kind
+  // and the name — so a villager can see at a glance they picked the right
+  // person before they start writing.
+  const selected = candidates.find((candidate) => candidate.id === nomineeId) ?? null;
+  const subjectPhrase = selected
+    ? [
+        s.shareAboutPrefix,
+        `${kind === "sarpanch" ? s.kindSarpanch : s.kindWardMember} ${selected.label}`,
+        s.shareAboutSuffix,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : "";
+
   /** Switching between the three buttons resets the candidate choice. */
   const chooseKind = (next: Kind) => {
     if (next === kind) return;
@@ -258,8 +287,18 @@ function OpinionFields({
               </option>
             ))}
           </select>
-          <p id="nominee-help" className="hint mt-1">
-            {s.nomineeHelp}
+          <p
+            id="nominee-help"
+            className={
+              subjectPhrase ? "mt-2 rounded-lg px-3 py-2 text-sm font-semibold" : "hint mt-1"
+            }
+            style={
+              subjectPhrase
+                ? { background: "var(--primary-soft)", color: "var(--primary)" }
+                : undefined
+            }
+          >
+            {subjectPhrase || s.nomineeHelp}
           </p>
           {errors.nominee ? <p className="field-error">{s[errors.nominee]}</p> : null}
         </div>

@@ -28,6 +28,11 @@ export type AppSettings = {
   /** The date the administrator plans to publish, shown while private. */
   reveal_at: string | null;
   /**
+   * Whether villagers can still send opinions. The administrator can close
+   * writing without publishing; defaults to true.
+   */
+  submissions_open: boolean;
+  /**
    * Optional message shown on the board while opinions are still private —
    * e.g. "within a few days". Per-language; either may be null.
    */

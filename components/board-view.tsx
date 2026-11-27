@@ -1,9 +1,11 @@
 /**
  * Deliberately a Server Component: the board is presentational — a native
  * <details> per candidate for expand/collapse, no state and no event handlers.
- * Rendering it on the server means no JavaScript is shipped for it and there
- * is nothing to hydrate, which keeps a long list of opinions cheap to open.
+ * The only interactive part is the little tab island in board-tabs.tsx, which
+ * shows one category at a time; the panels it shows are built here so the
+ * opinion text stays server markup rather than client-side data.
  */
+import BoardTabs, { type BoardCategory } from "@/components/board-tabs";
 import { villageLabel, type Lang, type StringKey } from "@/lib/i18n";
 
 export type ShownOpinion = {
@@ -35,18 +37,16 @@ type Props = {
 /**
  * The public board.
  *
+ * The totals are per category — how many opinions about the Sarpanch race, the
+ * ward members, and the election generally — and never beside an individual
+ * name. A tally next to each candidate turns a board of views into a scoreboard,
+ * which this is not; the disclaimer says so, and this is the code that keeps
+ * that promise.
+ *
  * Candidates are collapsed to a row each, so thirty of them is a short list
- * rather than a wall of opinions. Open one to read what people wrote about
- * that person, numbered in order.
- *
- * Totals are shown per category — how many opinions about the Sarpanch race,
- * the ward members, and the election generally — and never beside an
- * individual name. A tally next to each candidate turns a board of views into
- * a scoreboard, which this is not; the disclaimer says so, and this is the
- * code that keeps that promise.
- *
- * Ward members are one flat list of names, not grouped by ward, because
- * writing about someone should not require knowing which ward they are in.
+ * rather than a wall of opinions. Ward members are one flat list of names, not
+ * grouped by ward, because writing about someone should not require knowing
+ * which ward they are in.
  */
 export default function BoardView({
   lang,
@@ -57,7 +57,64 @@ export default function BoardView({
   counts,
   opinionsPublic,
 }: Props) {
-  const hasAnyone = sarpanch.length > 0 || wardMembers.length > 0;
+  const list = (children: React.ReactNode) => <div className="flex flex-col gap-2">{children}</div>;
+
+  const sarpanchPanel: React.ReactNode =
+    sarpanch.length > 0 ? (
+      list(
+        sarpanch.map((candidate) => (
+          <CandidateDisclosure
+            key={candidate.id}
+            lang={lang}
+            s={s}
+            candidate={candidate}
+            showOpinions={opinionsPublic}
+          />
+        )),
+      )
+    ) : (
+      <p className="hint">{s.noCandidatesForPost}</p>
+    );
+
+  const wardPanel: React.ReactNode =
+    wardMembers.length > 0 ? (
+      list(
+        wardMembers.map((candidate) => (
+          <CandidateDisclosure
+            key={candidate.id}
+            lang={lang}
+            s={s}
+            candidate={candidate}
+            showOpinions={opinionsPublic}
+          />
+        )),
+      )
+    ) : (
+      <p className="hint">{s.noCandidatesForPost}</p>
+    );
+
+  const generalPanel: React.ReactNode =
+    general.length > 0 ? (
+      list(
+        <ol className="flex flex-col gap-2">
+          {general.map((opinion, index) => (
+            <OpinionItem
+              key={opinion.id}
+              lang={lang}
+              s={s}
+              opinion={opinion}
+              number={index + 1}
+            />
+          ))}
+        </ol>,
+      )
+    ) : (
+      <p className="hint">{s.noGeneralYet}</p>
+    );
+
+  // Open on the first category that actually has candidates.
+  const initial: BoardCategory =
+    sarpanch.length > 0 ? "sarpanch" : wardMembers.length > 0 ? "ward" : "general";
 
   return (
     <section aria-labelledby="board-heading" className="flex flex-col gap-4">
@@ -65,83 +122,24 @@ export default function BoardView({
         {s.boardTitle}
       </h2>
 
-      {/* Totals by category. Never per candidate. */}
-      <div>
-        <p className="hint mb-2 font-semibold">{s.countsTitle}</p>
-        <div className="grid grid-cols-3 gap-2">
-          <Tile label={s.chooseSarpanch} value={counts.sarpanch} />
-          <Tile label={s.chooseWard} value={counts.ward} />
-          <Tile label={s.chooseGeneral} value={counts.general} />
-        </div>
-      </div>
+      <p className="hint">{s.boardIntro}</p>
 
-      {/* Sarpanch candidates, by name. */}
-      {sarpanch.length > 0 ? (
-        <Group title={s.chooseSarpanch}>
-          {sarpanch.map((candidate) => (
-            <CandidateDisclosure
-              key={candidate.id}
-              lang={lang}
-              s={s}
-              candidate={candidate}
-              showOpinions={opinionsPublic}
-            />
-          ))}
-        </Group>
-      ) : null}
-
-      {/* Ward members, by name — not grouped under a ward number. */}
-      {wardMembers.length > 0 ? (
-        <Group title={s.chooseWard}>
-          {wardMembers.map((candidate) => (
-            <CandidateDisclosure
-              key={candidate.id}
-              lang={lang}
-              s={s}
-              candidate={candidate}
-              showOpinions={opinionsPublic}
-            />
-          ))}
-        </Group>
-      ) : null}
-
-      {/* Opinions about the election, not about any candidate. */}
-      {opinionsPublic && general.length > 0 ? (
-        <Group title={s.chooseGeneral}>
-          <ol className="flex flex-col gap-2">
-            {general.map((opinion, index) => (
-              <OpinionItem
-                key={opinion.id}
-                lang={lang}
-                s={s}
-                opinion={opinion}
-                number={index + 1}
-              />
-            ))}
-          </ol>
-        </Group>
-      ) : null}
-
-      {!hasAnyone && general.length === 0 ? <p className="hint">{s.noCandidatesForPost}</p> : null}
+      <BoardTabs
+        counts={counts}
+        opinionsPublic={opinionsPublic}
+        initial={initial}
+        labels={{
+          sarpanch: s.chooseSarpanch,
+          ward: s.chooseWard,
+          general: s.chooseGeneral,
+          tapToRead: s.tapToRead,
+          publicSoonTitle: s.publicSoonTitle,
+          publicSoonBody: s.publicSoonBody,
+          notPublicPopup: s.notPublicPopup,
+        }}
+        panels={{ sarpanch: sarpanchPanel, ward: wardPanel, general: generalPanel }}
+      />
     </section>
-  );
-}
-
-function Tile({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="card tile flex flex-col items-center px-2 py-3 text-center">
-      <span className="tile-value text-2xl font-extrabold tabular-nums">{value}</span>
-      <span className="hint mt-0.5 leading-tight">{label}</span>
-    </div>
-  );
-}
-
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <h3 className="text-ink-2 text-sm font-bold tracking-wide uppercase">{title}</h3>
-      {children}
-    </div>
   );
 }
 

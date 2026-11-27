@@ -250,6 +250,14 @@ begin
     );
   end if;
 
+  -- --- app_settings: whether villagers can still write opinions --------
+  if not exists (select 1 from information_schema.columns
+                 where table_schema = 'public' and table_name = 'app_settings'
+                   and column_name = 'submissions_open') then
+    alter table app_settings
+      add column submissions_open boolean not null default true;
+  end if;
+
   -- The "notice on the board" feature was removed. Drop its columns.
   if exists (select 1 from information_schema.columns
              where table_schema = 'public' and table_name = 'app_settings'

@@ -13,6 +13,7 @@ import {
   setOpinionHidden,
   setOpinionsPublic,
   setRevealSchedule,
+  setSubmissionsOpen,
   updateNominee,
 } from "@/lib/queries";
 import { formString } from "@/lib/validation";
@@ -106,6 +107,22 @@ export async function saveRevealSchedule(form: FormData): Promise<void> {
     noteTe === "" ? null : noteTe.slice(0, 280),
     noteEn === "" ? null : noteEn.slice(0, 280),
   );
+
+  revalidatePath("/");
+  revalidatePath("/admin");
+}
+
+/**
+ * Opens or closes opinion writing.
+ *
+ * Closing publishes and hides nothing — it only stops new opinions being sent,
+ * and it is fully reversible.
+ */
+export async function toggleSubmissions(form: FormData): Promise<void> {
+  await requireAdmin();
+
+  const open = formString(form, "submissionsOpen") === "true";
+  await setSubmissionsOpen(open);
 
   revalidatePath("/");
   revalidatePath("/admin");

@@ -64,18 +64,29 @@ const en = {
   // --- the form -----------------------------------------------------
   writeTitle: 'Write your opinion',
   writeIntro: 'Say it plainly and fairly. This is read by your own neighbours.',
+  writingClosedTitle: 'Opinion writing is closed right now',
+  writingClosedBody:
+    'No new opinions can be sent at the moment. You can still read the board below.',
   chooseTopic: 'What do you want to write about?',
   chooseSarpanch: 'Sarpanch',
   chooseWard: 'Ward members',
   chooseGeneral: 'Opinion about elections',
   kindSarpanch: 'Sarpanch',
   kindWard: 'Ward members',
+  kindWardMember: 'Ward member',
   kindGeneral: 'Opinion about elections',
 
   nomineeLabel: 'Candidate',
   nomineeHelp: 'Pick the candidate you want to write about.',
   nomineePlaceholder: 'Choose a candidate…',
   noCandidatesForPost: 'No candidates have been added here yet.',
+
+  // Shown once a candidate is picked: "<prefix> <Kind> <Name> <suffix>". Split
+  // into two keys so Telugu can put the name first: English fills the prefix and
+  // leaves the suffix empty; Telugu does the opposite.
+  shareAboutPrefix: 'Share your opinion about',
+  shareAboutSuffix: '',
+
   sarpanchLabel: 'Sarpanch',
   wardLabel: 'Ward',
   symbolLabel: 'Symbol',
@@ -114,9 +125,16 @@ const en = {
   errVillage: 'Please choose your village.',
   errRateLimited: 'You are sending too quickly. Please try again in a few minutes.',
   errGeneric: 'Something went wrong. Please try again.',
+  errClosed: 'Opinion writing is closed right now.',
 
   // --- the board ----------------------------------------------------
   boardTitle: 'What people are saying',
+  boardIntro: 'How many opinions have come in for each topic.',
+  tapToRead: 'Tap a topic to read what people wrote.',
+  publicSoonTitle: 'Opinions will be public soon',
+  publicSoonBody:
+    'They are being collected now. Everyone will be able to read them once the board opens.',
+  notPublicPopup: 'Currently opinions are not public.',
   noOpinionsYet: 'No one has written about this candidate yet.',
   beFirst: 'Be the first to write.',
   noGeneralYet: 'No one has written here yet.',
@@ -166,6 +184,14 @@ const en = {
   adminRevealNoteTe: 'Message (Telugu)',
   adminRevealNoteEn: 'Message (English)',
   adminRevealNotePlaceholder: 'e.g. Within a few days — keep writing!',
+
+  adminWritingHeading: 'Opinion writing',
+  adminWritingNote:
+    'When writing is closed the form is hidden and no new opinions can be sent. Opinions already on the board are kept.',
+  adminWritingOpen: 'Writing is open',
+  adminWritingClosed: 'Writing is closed',
+  adminWritingClose: 'Stop accepting opinions',
+  adminWritingReopen: 'Accept opinions again',
 
   adminIdentityHeading: "Writer's details",
   adminIdentityNote:
@@ -223,18 +249,26 @@ const te: Record<StringKey, string> = {
 
   writeTitle: 'మీ అభిప్రాయం రాయండి',
   writeIntro: 'నేరుగా, న్యాయంగా రాయండి. ఇది మీ ఊరి వారే చదువుతారు.',
+  writingClosedTitle: 'అభిప్రాయాలు రాయడం ప్రస్తుతం మూసి ఉంది',
+  writingClosedBody:
+    'ఇప్పుడు కొత్త అభిప్రాయాలు పంపలేరు. కింద ఉన్న బోర్డును మాత్రం చదవవచ్చు.',
   chooseTopic: 'మీరు దేని గురించి రాయాలనుకుంటున్నారు?',
   chooseSarpanch: 'సర్పంచ్',
   chooseWard: 'వార్డు సభ్యులు',
   chooseGeneral: 'ఎన్నికల గురించి అభిప్రాయం',
   kindSarpanch: 'సర్పంచ్',
   kindWard: 'వార్డు సభ్యులు',
+  kindWardMember: 'వార్డు సభ్యుడు',
   kindGeneral: 'ఎన్నికల గురించి అభిప్రాయం',
 
   nomineeLabel: 'అభ్యర్థి',
   nomineeHelp: 'మీరు ఏ అభ్యర్థి గురించి రాయాలనుకుంటున్నారో ఎంచుకోండి.',
   nomineePlaceholder: 'అభ్యర్థి ఎంచుకోండి…',
   noCandidatesForPost: 'ఇక్కడ ఇంకా అభ్యర్థుల పేర్లు చేర్చలేదు.',
+
+  shareAboutPrefix: '',
+  shareAboutSuffix: 'గురించి మీ అభిప్రాయాన్ని తెలియజేయండి',
+
   sarpanchLabel: 'సర్పంచ్',
   wardLabel: 'వార్డు',
   symbolLabel: 'గుర్తు',
@@ -271,8 +305,15 @@ const te: Record<StringKey, string> = {
   errVillage: 'దయచేసి మీ గ్రామం ఎంచుకోండి.',
   errRateLimited: 'మీరు చాలా వేగంగా పంపుతున్నారు. కొన్ని నిమిషాల తర్వాత ప్రయత్నించండి.',
   errGeneric: 'ఏదో తప్పు జరిగింది. దయచేసి మళ్ళీ ప్రయత్నించండి.',
+  errClosed: 'అభిప్రాయాలు రాయడం ప్రస్తుతం మూసి ఉంది.',
 
   boardTitle: 'ప్రజలు ఏమి చెబుతున్నారు',
+  boardIntro: 'ప్రతి అంశానికి ఎన్ని అభిప్రాయాలు వచ్చాయో ఇక్కడ చూడవచ్చు.',
+  tapToRead: 'ఏ అంశంపై రాసిన అభిప్రాయాలను చదవాలంటే దానిపై నొక్కండి.',
+  publicSoonTitle: 'అభిప్రాయాలు త్వరలో ప్రచురించబడతాయి',
+  publicSoonBody:
+    'అవి ఇప్పుడు సేకరిస్తున్నారు. బోర్డు తెరిచిన తర్వాత అందరూ చదవగలరు.',
+  notPublicPopup: 'ప్రస్తుతం అభిప్రాయాలు బహిరంగంగా లేవు.',
   noOpinionsYet: 'ఈ అభ్యర్థి గురించి ఇంకా ఎవరూ రాయలేదు.',
   beFirst: 'మొదటిగా మీరు రాయండి.',
   noGeneralYet: 'ఇక్కడ ఇంకా ఎవరూ రాయలేదు.',
@@ -320,6 +361,14 @@ const te: Record<StringKey, string> = {
   adminRevealNoteTe: 'సందేశం (తెలుగు)',
   adminRevealNoteEn: 'సందేశం (ఇంగ్లీష్)',
   adminRevealNotePlaceholder: 'ఉదా: ఇంకా కొన్ని రోజుల్లో — రాయడం కొనసాగించండి!',
+
+  adminWritingHeading: 'అభిప్రాయాలు రాయడం',
+  adminWritingNote:
+    'రాయడం మూసివేసినప్పుడు ఫారమ్ కనిపించదు, కొత్త అభిప్రాయాలు పంపలేరు. ఇప్పటికే బోర్డులో ఉన్న అభిప్రాయాలు అలాగే ఉంటాయి.',
+  adminWritingOpen: 'రాయడం తెరిచి ఉంది',
+  adminWritingClosed: 'రాయడం మూసి ఉంది',
+  adminWritingClose: 'అభిప్రాయాలు ఆపండి',
+  adminWritingReopen: 'మళ్ళీ అభిప్రాయాలు తీసుకోండి',
 
   adminIdentityHeading: 'రాసిన వారి వివరాలు',
   adminIdentityNote:

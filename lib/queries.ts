@@ -99,6 +99,21 @@ export async function setRevealSchedule(
   if (error) throw new Error(`Could not save the publishing schedule: ${error.message}`);
 }
 
+/**
+ * Opens or closes opinion writing.
+ *
+ * Closing stops new opinions being sent but publishes and hides nothing —
+ * everything already collected stays exactly where it is.
+ */
+export async function setSubmissionsOpen(open: boolean): Promise<void> {
+  const { error } = await db()
+    .from('app_settings')
+    .update({ submissions_open: open, updated_at: new Date().toISOString() })
+    .eq('id', 1);
+
+  if (error) throw new Error(`Could not update the writing setting: ${error.message}`);
+}
+
 /** Sets whether the public form asks for the writer's name and village. */
 export async function setAskSettings(askName: AskLevel, askVillage: AskLevel): Promise<void> {
   const { error } = await db()
@@ -456,6 +471,12 @@ export async function getPublicBoard(): Promise<Board> {
  */
 export type BoardSummary = {
   opinionsPublic: boolean;
+  /**
+   * Whether the form still accepts opinions. Read as "open unless explicitly
+   * false", so a database that has not yet been migrated (the column missing)
+   * keeps accepting them rather than going quiet.
+   */
+  submissionsOpen: boolean;
   /** The planned release date shown while private, or null. */
   revealAt: string | null;
   /** Optional collecting-phase message, per language. Either may be null. */
@@ -490,6 +511,7 @@ export async function getBoardSummary(): Promise<BoardSummary> {
 
   return {
     opinionsPublic: settings.opinions_public,
+    submissionsOpen: settings.submissions_open !== false,
     revealAt: settings.reveal_at,
     revealNoteTe: settings.reveal_note_te,
     revealNoteEn: settings.reveal_note_en,
