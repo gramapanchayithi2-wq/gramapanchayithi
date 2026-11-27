@@ -232,6 +232,7 @@ async function BoardList({
         general={general}
         counts={counts}
         opinionsPublic={opinionsPublic}
+        revealAt={board.revealAt}
       />
 
       {/* Kept with the board rather than the shell, so it settles below the

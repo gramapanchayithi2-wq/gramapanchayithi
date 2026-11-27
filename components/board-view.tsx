@@ -6,6 +6,7 @@
  * opinion text stays server markup rather than client-side data.
  */
 import BoardTabs, { type BoardCategory } from "@/components/board-tabs";
+import { releaseDateTime } from "@/lib/format";
 import { villageLabel, type Lang, type StringKey } from "@/lib/i18n";
 
 export type ShownOpinion = {
@@ -32,6 +33,8 @@ type Props = {
   general: ShownOpinion[];
   counts: { sarpanch: number; ward: number; general: number };
   opinionsPublic: boolean;
+  /** The administrator's planned release instant, or null — shown while private. */
+  revealAt: string | null;
 };
 
 /**
@@ -56,6 +59,7 @@ export default function BoardView({
   general,
   counts,
   opinionsPublic,
+  revealAt,
 }: Props) {
   const list = (children: React.ReactNode) => <div className="flex flex-col gap-2">{children}</div>;
 
@@ -116,6 +120,9 @@ export default function BoardView({
   const initial: BoardCategory =
     sarpanch.length > 0 ? "sarpanch" : wardMembers.length > 0 ? "ward" : "general";
 
+  // The date is formatted here so the client island only has to place a string.
+  const releaseDate = revealAt ? releaseDateTime(revealAt, lang) : null;
+
   return (
     <section aria-labelledby="board-heading" className="flex flex-col gap-4">
       <h2 id="board-heading" className="module-heading">
@@ -135,9 +142,11 @@ export default function BoardView({
           tapToRead: s.tapToRead,
           publicSoonTitle: s.publicSoonTitle,
           publicSoonBody: s.publicSoonBody,
+          releaseDateLabel: s.releaseDateLabel,
           notPublicPopup: s.notPublicPopup,
         }}
         panels={{ sarpanch: sarpanchPanel, ward: wardPanel, general: generalPanel }}
+        releaseDate={releaseDate}
       />
     </section>
   );

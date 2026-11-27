@@ -11,6 +11,8 @@ export type BoardTabLabels = {
   tapToRead: string;
   publicSoonTitle: string;
   publicSoonBody: string;
+  /** "Opinions will be published on", in front of the date. */
+  releaseDateLabel: string;
   /** Shown in the small pop-up when a tile is tapped while still private. */
   notPublicPopup: string;
 };
@@ -24,8 +26,9 @@ export type BoardTabLabels = {
  * client-side data and nothing but this little component hydrates.
  *
  * While the board is private there is nothing to show for any tab, so the same
- * short note appears instead. Tapping a tile is what makes that note turn red
- * and raises the small pop-up — nothing happens until the reader tries.
+ * short note appears instead — with the date the administrator set, when there
+ * is one. Tapping a tile is what makes that note turn red and raises the small
+ * pop-up; nothing happens until the reader tries.
  */
 export default function BoardTabs({
   counts,
@@ -33,12 +36,15 @@ export default function BoardTabs({
   initial,
   labels,
   panels,
+  releaseDate,
 }: {
   counts: { sarpanch: number; ward: number; general: number };
   opinionsPublic: boolean;
   initial: BoardCategory;
   labels: BoardTabLabels;
   panels: Record<BoardCategory, ReactNode>;
+  /** The administrator's planned release date, already formatted, or null. */
+  releaseDate: string | null;
 }) {
   const [active, setActive] = useState<BoardCategory>(initial);
   // Once the reader has tapped a tile, the note stays red for the visit.
@@ -100,21 +106,28 @@ export default function BoardTabs({
             {labels.publicSoonTitle}
           </p>
           <p className="hint mt-1">{labels.publicSoonBody}</p>
+
+          {releaseDate ? (
+            <p className="hint mt-2">
+              {labels.releaseDateLabel}:{" "}
+              <span className="text-ink-2 font-semibold">{releaseDate}</span>
+            </p>
+          ) : null}
         </section>
       ) : (
         panels[active]
       )}
 
-      {/* The small pop-up. Fixed to the foot of the screen so it is seen
-          wherever the reader is, and it is deliberately our own element rather
-          than the browser's alert box. */}
+      {/* The small pop-up, fixed near the top of the screen so it is seen
+          wherever the reader is. It is deliberately our own element rather than
+          the browser's alert box. */}
       {popup ? (
         <div
           role="status"
           onClick={() => setPopup(false)}
           className="fixed inset-x-0 z-50 mx-auto w-fit max-w-[90vw] rounded-lg px-4 py-2 text-sm font-semibold shadow-lg"
           style={{
-            bottom: "1.5rem",
+            top: "1rem",
             background: "var(--danger-soft)",
             color: "var(--danger)",
           }}

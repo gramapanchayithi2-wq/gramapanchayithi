@@ -129,8 +129,8 @@ const en = {
 
   // --- the board ----------------------------------------------------
   boardTitle: 'What people are saying',
-  boardIntro: 'How many opinions have come in for each topic.',
-  tapToRead: 'Tap a topic to read what people wrote.',
+  boardIntro: 'Opinions received so far, by category.',
+  tapToRead: 'Tap a category to read what people wrote.',
   publicSoonTitle: 'Opinions will be public soon',
   publicSoonBody:
     'They are being collected now. Everyone will be able to read them once the board opens.',
@@ -308,8 +308,8 @@ const te: Record<StringKey, string> = {
   errClosed: 'అభిప్రాయాలు రాయడం ప్రస్తుతం మూసి ఉంది.',
 
   boardTitle: 'ప్రజలు ఏమి చెబుతున్నారు',
-  boardIntro: 'ప్రతి అంశానికి ఎన్ని అభిప్రాయాలు వచ్చాయో ఇక్కడ చూడవచ్చు.',
-  tapToRead: 'ఏ అంశంపై రాసిన అభిప్రాయాలను చదవాలంటే దానిపై నొక్కండి.',
+  boardIntro: 'ఇప్పటివరకు వచ్చిన అభిప్రాయాలు, విభాగం ప్రకారం.',
+  tapToRead: 'ఏ విభాగంపై రాసిన అభిప్రాయాలను చదవాలంటే దానిపై నొక్కండి.',
   publicSoonTitle: 'అభిప్రాయాలు త్వరలో ప్రచురించబడతాయి',
   publicSoonBody:
     'అవి ఇప్పుడు సేకరిస్తున్నారు. బోర్డు తెరిచిన తర్వాత అందరూ చదవగలరు.',
