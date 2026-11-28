@@ -13,8 +13,16 @@ import {
 } from "@/lib/validation";
 import type { AskLevel } from "@/lib/types";
 
-/** A candidate as the dropdown shows them: just a name. */
-export type FormCandidate = { id: string; label: string };
+/** A candidate as the form shows them: a name, and their symbol when known. */
+export type FormCandidate = { id: string; label: string; symbol: string | null };
+
+/** A ward and the people standing in it, for the ward → candidate form. */
+export type FormWard = {
+  id: string;
+  label: string;
+  village: string | null;
+  candidates: FormCandidate[];
+};
 
 const HONEYPOT_STYLE = {
   position: "absolute",
@@ -39,7 +47,7 @@ type Props = {
   lang: Lang;
   s: Record<StringKey, string>;
   sarpanch: FormCandidate[];
-  wardMembers: FormCandidate[];
+  wards: FormWard[];
   askName: AskLevel;
   askVillage: AskLevel;
   /** False when the administrator has closed writing: the form is replaced. */
@@ -51,12 +59,13 @@ type Props = {
  *
  * The first choice is a row of three buttons — Sarpanch, Ward members, or an
  * opinion about the election — which decides what the rest of the form asks
- * for. A candidate opinion then offers one list of names; "about elections"
- * goes straight to the text box, because it is not about any candidate.
+ * for. "About elections" goes straight to the text box, because it is not about
+ * any candidate.
  *
- * Ward members are listed by name, not grouped under a ward, so writing about
- * someone is a single choice rather than two. The ward is still recorded — the
- * server reads it from the candidate rather than asking.
+ * A ward member is reached in two steps: pick the ward, see the village it sits
+ * in, then pick the person standing there. The ward is not submitted — the
+ * server still derives it from the chosen candidate, so there is no second id
+ * that could disagree with the first.
  *
  * The writer's name and village are asked for only when the administrator has
  * switched them on. Nothing about the writer is collected by default.
@@ -65,7 +74,7 @@ export default function OpinionForm({
   lang,
   s,
   sarpanch,
-  wardMembers,
+  wards,
   askName,
   askVillage,
   submissionsOpen,
@@ -154,7 +163,7 @@ export default function OpinionForm({
         lang={lang}
         s={s}
         sarpanch={sarpanch}
-        wardMembers={wardMembers}
+        wards={wards}
         askName={askName}
         askVillage={askVillage}
         seed={state.status === "error" ? state.values : EMPTY}
@@ -171,7 +180,7 @@ function OpinionFields({
   lang,
   s,
   sarpanch,
-  wardMembers,
+  wards,
   askName,
   askVillage,
   seed,
@@ -183,7 +192,7 @@ function OpinionFields({
   lang: Lang;
   s: Record<StringKey, string>;
   sarpanch: FormCandidate[];
-  wardMembers: FormCandidate[];
+  wards: FormWard[];
   askName: AskLevel;
   askVillage: AskLevel;
   seed: OpinionDraft;
@@ -200,15 +209,24 @@ function OpinionFields({
       ? seed.kind
       : sarpanch.length > 0
         ? "sarpanch"
-        : wardMembers.length > 0
+        : wards.length > 0
           ? "ward"
           : "general";
 
+  // When a rejected submission comes back, reopen the ward the rejected
+  // candidate stood in, so the reader gets the same list they had.
+  const initialWardId =
+    wards.find((ward) => ward.candidates.some((candidate) => candidate.id === seed.nomineeId))
+      ?.id ?? "";
+
   const [kind, setKind] = useState<Kind>(initialKind);
+  const [wardId, setWardId] = useState(initialWardId);
   const [nomineeId, setNomineeId] = useState(seed.nomineeId);
   const [bodyLength, setBodyLength] = useState(visibleLength(seed.body));
 
-  const candidates = kind === "sarpanch" ? sarpanch : kind === "ward" ? wardMembers : [];
+  const activeWard = wards.find((ward) => ward.id === wardId) ?? null;
+  const candidates: FormCandidate[] =
+    kind === "sarpanch" ? sarpanch : kind === "ward" ? (activeWard?.candidates ?? []) : [];
 
   // Once a candidate is chosen, say plainly who the opinion is about — the kind
   // and the name — so a villager can see at a glance they picked the right
@@ -224,16 +242,17 @@ function OpinionFields({
         .join(" ")
     : "";
 
-  /** Switching between the three buttons resets the candidate choice. */
+  /** Switching between the three buttons resets the ward and candidate choice. */
   const chooseKind = (next: Kind) => {
     if (next === kind) return;
     setKind(next);
+    setWardId("");
     setNomineeId("");
   };
 
   const buttons: { value: Kind; label: string; available: boolean }[] = [
     { value: "sarpanch", label: s.chooseSarpanch, available: sarpanch.length > 0 },
-    { value: "ward", label: s.chooseWard, available: wardMembers.length > 0 },
+    { value: "ward", label: s.chooseWard, available: wards.length > 0 },
     { value: "general", label: s.chooseGeneral, available: true },
   ];
 
@@ -265,7 +284,37 @@ function OpinionFields({
         {errors.kind ? <p className="field-error">{s[errors.kind]}</p> : null}
       </fieldset>
 
-      {/* One list of names. Ward members are not grouped under a ward. */}
+      {/* Ward first, then the person standing there — the village shows in
+          between, so it is clear which place the names belong to. */}
+      {kind === "ward" ? (
+        <div>
+          <label htmlFor="wardId">{s.wardLabel}</label>
+          <select
+            id="wardId"
+            value={wardId}
+            onChange={(event) => {
+              setWardId(event.target.value);
+              setNomineeId("");
+            }}
+          >
+            <option value="">{s.wardPlaceholder}</option>
+            {wards.map((ward) => (
+              <option key={ward.id} value={ward.id}>
+                {ward.label}
+                {ward.village ? ` · ${ward.village}` : ""}
+              </option>
+            ))}
+          </select>
+
+          {activeWard?.village ? (
+            <p className="hint mt-1">
+              {s.villageFieldLabel}:{" "}
+              <span className="text-ink-2 font-semibold">{activeWard.village}</span>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       {kind !== "general" ? (
         <div>
           <label htmlFor="nomineeId">{s.nomineeLabel}</label>
@@ -279,11 +328,16 @@ function OpinionFields({
             aria-invalid={errors.nominee ? true : undefined}
           >
             <option value="">
-              {candidates.length === 0 ? s.noCandidatesForPost : s.nomineePlaceholder}
+              {kind === "ward" && !activeWard
+                ? s.chooseWardFirst
+                : candidates.length === 0
+                  ? s.noCandidatesForPost
+                  : s.nomineePlaceholder}
             </option>
             {candidates.map((candidate) => (
               <option key={candidate.id} value={candidate.id}>
                 {candidate.label}
+                {candidate.symbol ? ` (${candidate.symbol})` : ""}
               </option>
             ))}
           </select>

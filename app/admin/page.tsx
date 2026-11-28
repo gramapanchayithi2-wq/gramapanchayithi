@@ -14,7 +14,7 @@ import SubmissionControl from "@/components/admin/submission-control";
 import { adminLogout } from "./actions";
 import { isAdmin } from "@/lib/auth";
 import { shortDateTime } from "@/lib/format";
-import { pick, t, villageLabel, type StringKey } from "@/lib/i18n";
+import { pick, postLabel, t, villageLabel, wardVillageLabel, type StringKey } from "@/lib/i18n";
 import { currentLang } from "@/lib/lang";
 import { deviceSummary, getSettings, listAllNominees, listAllOpinions, listPosts } from "@/lib/queries";
 import { classifySetupIssue, checkEnvironment } from "@/lib/setup";
@@ -87,16 +87,18 @@ async function AdminGate() {
     throw error;
   }
 
-  // The add-a-candidate form offers two choices, not one per ward. The ward
-  // number is not asked for: the public board lists ward members by name in one
-  // list and the admin groups them the same way, so a ward member is stored
-  // against the first ward post — which is enough to place them in that list.
-  const sarpanchPost = posts.find((post) => post.kind === "sarpanch");
-  const firstWardPost = posts.find((post) => post.kind === "ward");
-  const addPostOptions = [
-    ...(sarpanchPost ? [{ id: sarpanchPost.id, label: s.chooseSarpanch }] : []),
-    ...(firstWardPost ? [{ id: firstWardPost.id, label: s.chooseWard }] : []),
-  ];
+  // The add-a-candidate form needs the individual wards back: a ward member is
+  // filed under their ward, and that is what lets the board group by ward and
+  // the form ask for the ward before the person. Each ward option carries the
+  // village it sits in.
+  const addPostOptions = posts.map((post) => {
+    if (post.kind === "sarpanch") return { id: post.id, label: s.chooseSarpanch };
+    const village = wardVillageLabel(post.ward_no, lang);
+    return {
+      id: post.id,
+      label: `${postLabel(post, lang)}${village ? ` · ${village}` : ""}`,
+    };
+  });
   const postKind = new Map(posts.map((post) => [post.id, post.kind]));
 
   const nomineeName = new Map(nominees.map((nominee) => [nominee.id, pick(nominee, lang)]));

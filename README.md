@@ -147,9 +147,9 @@ Each candidate is one collapsed row. Click the arrow to read what people wrote a
 the opinions are numbered in order. With thirty candidates on the sheet, this keeps the page a
 list of names rather than a wall of text.
 
-Ward members are listed by name in a single list, not split under ward headings — someone looking
-for who to read about knows the person, not their ward number. The ward is still stored against
-each candidate, so nothing is lost.
+Ward members are grouped under their ward, and each ward is labelled with the village it sits in —
+with a ward member you also want to know which place they are from. The form asks for the ward
+first, shows the village, then lists the people standing there.
 
 ### Publishing
 
@@ -294,7 +294,8 @@ others, and the user's corrected retry fails again on things they had already fi
 - Opinions are counted **per category**, never per candidate. A tally beside each name reads as a
   scoreboard during an election; the disclaimer says the numbers are not votes.
 - Candidates are **collapsed rows** rather than one long page, so a full ballot stays a short list.
-- Ward members are listed **by name**, not grouped under ward headings — you look a person up by name.
+- Ward members are **grouped under their ward**, each ward labelled with the village it sits in —
+  you find a person by their ward first, then by name.
 - The palette avoids red, yellow and green as dominant colours, because in a village election those
   read as party colours.
 

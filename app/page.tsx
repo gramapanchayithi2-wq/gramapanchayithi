@@ -1,12 +1,16 @@
 import { Suspense } from "react";
-import BoardView, { type ShownCandidate, type ShownOpinion } from "@/components/board-view";
+import BoardView, {
+  type ShownCandidate,
+  type ShownOpinion,
+  type ShownWard,
+} from "@/components/board-view";
 import DeviceBeacon from "@/components/device-beacon";
 import LangSync from "@/components/lang-sync";
 import LangToggle from "@/components/lang-toggle";
-import OpinionForm, { type FormCandidate } from "@/components/opinion-form";
+import OpinionForm, { type FormCandidate, type FormWard } from "@/components/opinion-form";
 import SetupNotice from "@/components/setup-notice";
 import { shortDate, releaseDateTime } from "@/lib/format";
-import { pick, t, type Lang, type StringKey } from "@/lib/i18n";
+import { pick, postLabel, t, wardVillageLabel, type Lang, type StringKey } from "@/lib/i18n";
 import { currentLang } from "@/lib/lang";
 import { getBoardSummary, getPublicBoard } from "@/lib/queries";
 import { classifySetupIssue } from "@/lib/setup";
@@ -73,15 +77,24 @@ async function Board() {
     id: string;
     name_en: string;
     name_te: string | null;
+    symbol_te: string | null;
+    symbol_en: string | null;
   }): FormCandidate => ({
     id: candidate.id,
     label: pick(candidate, lang),
+    symbol: (lang === "te" ? candidate.symbol_te : candidate.symbol_en) ?? null,
   });
 
-  // The form's options, derived from the same data the board shows: one list of
-  // names under each of the two candidate buttons.
+  // The form's options, derived from the same data the board shows. Ward
+  // members are grouped under their ward, so the form can ask for the ward,
+  // show the village it belongs to, then list the people standing there.
   const formSarpanch: FormCandidate[] = summary.sarpanch.map(toFormCandidate);
-  const formWardMembers: FormCandidate[] = summary.wardMembers.map(toFormCandidate);
+  const formWards: FormWard[] = summary.wardGroups.map((group) => ({
+    id: group.post.id,
+    label: postLabel(group.post, lang),
+    village: wardVillageLabel(group.post.ward_no, lang),
+    candidates: group.candidates.map(toFormCandidate),
+  }));
 
   // The form is always shown: even with no candidates entered yet, the
   // "anything else" box gives people somewhere to write.
@@ -150,7 +163,7 @@ async function Board() {
           lang={lang}
           s={s}
           sarpanch={formSarpanch}
-          wardMembers={formWardMembers}
+          wards={formWards}
           askName={summary.askName}
           askVillage={summary.askVillage}
           submissionsOpen={summary.submissionsOpen}
@@ -219,7 +232,12 @@ async function BoardList({
   });
 
   const sarpanch: ShownCandidate[] = board.sarpanch.map(toCandidate);
-  const wardMembers: ShownCandidate[] = board.wardMembers.map(toCandidate);
+  const wardGroups: ShownWard[] = board.wardGroups.map((group) => ({
+    id: group.post.id,
+    label: postLabel(group.post, lang),
+    village: wardVillageLabel(group.post.ward_no, lang),
+    candidates: group.candidates.map(toCandidate),
+  }));
   const general = board.general.map(toOpinion);
 
   return (
@@ -228,7 +246,7 @@ async function BoardList({
         lang={lang}
         s={s}
         sarpanch={sarpanch}
-        wardMembers={wardMembers}
+        wardGroups={wardGroups}
         general={general}
         counts={counts}
         opinionsPublic={opinionsPublic}

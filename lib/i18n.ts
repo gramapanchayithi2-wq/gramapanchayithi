@@ -45,6 +45,42 @@ export function villageLabel(id: string, lang: Lang): string {
   return v ? v[lang] : id;
 }
 
+/**
+ * Which village each ward sits in.
+ *
+ * Every ward lies wholly inside one village, so this is fixed geography — the
+ * village belongs to the ward, not to a candidate, which is why it is not
+ * stored against each nominee. Ward 3 has no candidates this election; it is
+ * listed for completeness.
+ */
+export const WARD_VILLAGE: Record<number, VillageId> = {
+  1: 'kondalaveru',
+  2: 'kondalaveru',
+  3: 'kondalaveru',
+  4: 'bhagirathipuram',
+  5: 'badam',
+  6: 'badam',
+  7: 'badam',
+  8: 'kondalaveru',
+  9: 'kondalaveru',
+  10: 'kondalaveru',
+};
+
+/** The village a ward sits in, or null when the ward number is unknown. */
+export function wardVillage(wardNo: number | null | undefined): VillageId | null {
+  if (wardNo === null || wardNo === undefined) return null;
+  return WARD_VILLAGE[wardNo] ?? null;
+}
+
+/** The village a ward sits in, as a label in the reader's language, or null. */
+export function wardVillageLabel(
+  wardNo: number | null | undefined,
+  lang: Lang,
+): string | null {
+  const village = wardVillage(wardNo);
+  return village ? villageLabel(village, lang) : null;
+}
+
 const en = {
   // --- identity -----------------------------------------------------
   panchayat: 'Kondalaveru Gram Panchayat',
@@ -76,6 +112,9 @@ const en = {
   kindWardMember: 'Ward member',
   kindGeneral: 'Opinion about elections',
 
+  wardPlaceholder: 'Choose a ward…',
+  villageFieldLabel: 'Village',
+  chooseWardFirst: 'Choose a ward first.',
   nomineeLabel: 'Candidate',
   nomineeHelp: 'Pick the candidate you want to write about.',
   nomineePlaceholder: 'Choose a candidate…',
@@ -261,6 +300,9 @@ const te: Record<StringKey, string> = {
   kindWardMember: 'వార్డు సభ్యుడు',
   kindGeneral: 'ఎన్నికల గురించి అభిప్రాయం',
 
+  wardPlaceholder: 'వార్డు ఎంచుకోండి…',
+  villageFieldLabel: 'గ్రామం',
+  chooseWardFirst: 'ముందు ఒక వార్డును ఎంచుకోండి.',
   nomineeLabel: 'అభ్యర్థి',
   nomineeHelp: 'మీరు ఏ అభ్యర్థి గురించి రాయాలనుకుంటున్నారో ఎంచుకోండి.',
   nomineePlaceholder: 'అభ్యర్థి ఎంచుకోండి…',

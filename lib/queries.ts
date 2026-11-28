@@ -356,6 +356,12 @@ export type BoardCandidate = Nominee & {
   opinions: PublicOpinion[];
 };
 
+/** One ward and the candidates standing in it, in sheet order. */
+export type WardGroup<T> = {
+  post: Post;
+  candidates: T[];
+};
+
 export type Board = {
   opinionsPublic: boolean;
   revealAt: string | null;
@@ -365,12 +371,11 @@ export type Board = {
   /** Candidates standing for Sarpanch. */
   sarpanch: BoardCandidate[];
   /**
-   * Every ward-member candidate, as one flat list ordered by ward and then by
-   * their place on the sheet. Deliberately not grouped under ward headings on
-   * the public board: writing about someone should not require knowing which
-   * ward they are in, and the board is a list of people, not of wards.
+   * Ward-member candidates grouped under their ward, in ward order, each ward
+   * carrying the village it sits in. A ward with nobody standing is left out
+   * rather than shown as a bare heading.
    */
-  wardMembers: BoardCandidate[];
+  wardGroups: WardGroup<BoardCandidate>[];
   /** Opinions not about any candidate — the "anything else" box. */
   general: PublicOpinion[];
   counts: { sarpanch: number; ward: number; general: number };
@@ -439,10 +444,14 @@ export async function getPublicBoard(): Promise<Board> {
     .map(decorate);
 
   // `posts` is already in ward order and `nominees` in sort order, so mapping
-  // the posts first gives a list grouped by ward without any explicit sort.
-  const wardMembers: BoardCandidate[] = posts
+  // the posts first groups candidates by ward without any explicit sort.
+  const wardGroups: WardGroup<BoardCandidate>[] = posts
     .filter((post) => post.kind === 'ward')
-    .flatMap((post) => nominees.filter((nominee) => nominee.post_id === post.id).map(decorate));
+    .map((post) => ({
+      post,
+      candidates: nominees.filter((nominee) => nominee.post_id === post.id).map(decorate),
+    }))
+    .filter((group) => group.candidates.length > 0);
 
   return {
     opinionsPublic: settings.opinions_public,
@@ -451,7 +460,7 @@ export async function getPublicBoard(): Promise<Board> {
     askVillage: settings.ask_village,
     posts,
     sarpanch,
-    wardMembers,
+    wardGroups,
     general,
     counts,
     totalVisible: counts.sarpanch + counts.ward + counts.general,
@@ -486,9 +495,10 @@ export type BoardSummary = {
   askVillage: AskLevel;
   counts: { sarpanch: number; ward: number; general: number };
   totalVisible: number;
-  /** Active candidates by kind, for the form's dropdowns. No opinions on them. */
+  /** Active candidates by kind, for the form. No opinions on them. */
   sarpanch: Nominee[];
-  wardMembers: Nominee[];
+  /** Ward members grouped under their ward, for the ward → candidate form. */
+  wardGroups: WardGroup<Nominee>[];
 };
 
 export async function getBoardSummary(): Promise<BoardSummary> {
@@ -505,9 +515,13 @@ export async function getBoardSummary(): Promise<BoardSummary> {
   // order and nominees in sort order, so mapping posts first groups ward
   // members by ward without an explicit sort.
   const sarpanch = nominees.filter((nominee) => nominee.post_id === sarpanchPost?.id);
-  const wardMembers = posts
+  const wardGroups: WardGroup<Nominee>[] = posts
     .filter((post) => post.kind === 'ward')
-    .flatMap((post) => nominees.filter((nominee) => nominee.post_id === post.id));
+    .map((post) => ({
+      post,
+      candidates: nominees.filter((nominee) => nominee.post_id === post.id),
+    }))
+    .filter((group) => group.candidates.length > 0);
 
   return {
     opinionsPublic: settings.opinions_public,
@@ -520,6 +534,6 @@ export async function getBoardSummary(): Promise<BoardSummary> {
     counts,
     totalVisible: counts.sarpanch + counts.ward + counts.general,
     sarpanch,
-    wardMembers,
+    wardGroups,
   };
 }

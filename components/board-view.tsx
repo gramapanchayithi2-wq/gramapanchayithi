@@ -25,11 +25,19 @@ export type ShownCandidate = {
   opinions: ShownOpinion[];
 };
 
+/** One ward on the public board: its label, the village it sits in, its people. */
+export type ShownWard = {
+  id: string;
+  label: string;
+  village: string | null;
+  candidates: ShownCandidate[];
+};
+
 type Props = {
   lang: Lang;
   s: Record<StringKey, string>;
   sarpanch: ShownCandidate[];
-  wardMembers: ShownCandidate[];
+  wardGroups: ShownWard[];
   general: ShownOpinion[];
   counts: { sarpanch: number; ward: number; general: number };
   opinionsPublic: boolean;
@@ -55,7 +63,7 @@ export default function BoardView({
   lang,
   s,
   sarpanch,
-  wardMembers,
+  wardGroups,
   general,
   counts,
   opinionsPublic,
@@ -81,18 +89,30 @@ export default function BoardView({
     );
 
   const wardPanel: React.ReactNode =
-    wardMembers.length > 0 ? (
-      list(
-        wardMembers.map((candidate) => (
-          <CandidateDisclosure
-            key={candidate.id}
-            lang={lang}
-            s={s}
-            candidate={candidate}
-            showOpinions={opinionsPublic}
-          />
-        )),
-      )
+    wardGroups.length > 0 ? (
+      <div className="flex flex-col gap-4">
+        {wardGroups.map((ward) => (
+          <section key={ward.id} className="flex flex-col gap-2">
+            <h3 className="text-ink-2 text-sm font-bold tracking-wide uppercase">
+              {ward.label}
+              {ward.village ? (
+                <span className="font-normal normal-case"> · {ward.village}</span>
+              ) : null}
+            </h3>
+            {list(
+              ward.candidates.map((candidate) => (
+                <CandidateDisclosure
+                  key={candidate.id}
+                  lang={lang}
+                  s={s}
+                  candidate={candidate}
+                  showOpinions={opinionsPublic}
+                />
+              )),
+            )}
+          </section>
+        ))}
+      </div>
     ) : (
       <p className="hint">{s.noCandidatesForPost}</p>
     );
@@ -118,7 +138,7 @@ export default function BoardView({
 
   // Open on the first category that actually has candidates.
   const initial: BoardCategory =
-    sarpanch.length > 0 ? "sarpanch" : wardMembers.length > 0 ? "ward" : "general";
+    sarpanch.length > 0 ? "sarpanch" : wardGroups.length > 0 ? "ward" : "general";
 
   // The date is formatted here so the client island only has to place a string.
   const releaseDate = revealAt ? releaseDateTime(revealAt, lang) : null;
@@ -173,12 +193,12 @@ function CandidateDisclosure({
     <details className="disclosure card overflow-hidden">
       <summary className="flex items-center justify-between gap-3 p-3.5">
         <span className="flex min-w-0 flex-col">
-          <span className="text-[1.02rem] font-semibold break-words">{candidate.name}</span>
-          {candidate.symbol ? (
-            <span className="hint">
-              {s.symbolLabel}: {candidate.symbol}
-            </span>
-          ) : null}
+          <span className="text-[1.02rem] font-semibold break-words">
+            {candidate.name}
+            {candidate.symbol ? (
+              <span className="hint font-normal"> ({candidate.symbol})</span>
+            ) : null}
+          </span>
         </span>
 
         <span className="flex flex-none items-center gap-2">
